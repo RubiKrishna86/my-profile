@@ -1,119 +1,434 @@
-(() => {
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const root = document.documentElement;
 
-  /* ---------- Theme toggle (remembers choice) ---------- */
-  const themeBtn = document.querySelector(".theme-toggle");
-  const setTheme = (t) => {
-    root.dataset.theme = t;
-    themeBtn.firstElementChild.textContent = t === "dark" ? "☀" : "☾";
-    themeBtn.setAttribute("aria-label", `Switch to ${t === "dark" ? "light" : "dark"} theme`);
-  };
-  let saved = null;
-  try { saved = localStorage.getItem("theme"); } catch (e) {}
-  setTheme(saved || "dark");
-  themeBtn.addEventListener("click", () => {
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    try { localStorage.setItem("theme", next); } catch (e) {}
-  });
+/* =====================================
+   STARK SYSTEM - INTERACTIVE ENGINE
+===================================== */
 
-  /* ---------- Mobile menu ---------- */
-  const toggle = document.querySelector(".nav-toggle");
-  const links = document.getElementById("nav-links");
-  const closeMenu = () => {
-    links.classList.remove("open");
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.setAttribute("aria-label", "Open menu");
-  };
-  toggle.addEventListener("click", () => {
-    const open = links.classList.toggle("open");
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  });
-  links.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && links.classList.contains("open")) { closeMenu(); toggle.focus(); }
-  });
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => document.querySelectorAll(selector);
 
-  /* ---------- Highlight current section in the nav ---------- */
-  const navLinks = [...links.querySelectorAll("a")];
-  const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-  const spy = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      navLinks.forEach((a) => {
-        const on = a.getAttribute("href") === "#" + entry.target.id;
-        a.classList.toggle("active", on);
-        on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
-      });
+
+// 1. SYSTEM INITIALIZATION
+
+console.log("%c STARK TECHNOLOGY SYSTEM ",
+    "background:#ffb52e;color:#000;font-size:20px;font-weight:bold");
+
+console.log("ENGINEER: RK");
+console.log("SYSTEM STATUS: ONLINE");
+console.log("INTERFACE: INITIALIZED");
+
+
+// 2. TYPING ANIMATION
+
+const typed = $("#typed");
+
+const words = [
+    "VLSI DESIGN",
+    "ARDUINO",
+    "EMBEDDED SYSTEMS",
+    "ROBOTICS",
+    "ELECTRONICS",
+    "PCB DESIGN",
+    "WEB DEVELOPMENT"
+];
+
+let wordIndex = 0;
+let charIndex = 0;
+let deleting = false;
+
+function typingEffect() {
+
+    if (!typed) return;
+
+    const currentWord = words[wordIndex];
+
+    typed.textContent = currentWord.substring(
+        0,
+        charIndex
+    );
+
+    if (!deleting) {
+
+        charIndex++;
+
+        if (charIndex > currentWord.length) {
+            deleting = true;
+            setTimeout(typingEffect, 1200);
+            return;
+        }
+
+    } else {
+
+        charIndex--;
+
+        if (charIndex < 0) {
+            charIndex = 0;
+            deleting = false;
+            wordIndex = (wordIndex + 1) % words.length;
+        }
+
+    }
+
+    setTimeout(
+        typingEffect,
+        deleting ? 45 : 100
+    );
+}
+
+typingEffect();
+
+
+// 3. MOBILE NAVIGATION
+
+const menuToggle = $("#menu-toggle");
+const navMenu = $("#nav-menu");
+
+menuToggle?.addEventListener("click", () => {
+
+    const isOpen = navMenu.classList.toggle("open");
+
+    menuToggle.textContent = isOpen ? "✕" : "☰";
+
+    menuToggle.setAttribute(
+        "aria-expanded",
+        String(isOpen)
+    );
+
+});
+
+$$(".navbar nav a").forEach(link => {
+
+    link.addEventListener("click", () => {
+
+        navMenu.classList.remove("open");
+
+        menuToggle.textContent = "☰";
+
+        menuToggle.setAttribute("aria-expanded", "false");
+
     });
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  sections.forEach((s) => spy.observe(s));
 
-  /* ---------- Typing effect in hero ---------- */
-  const typed = document.getElementById("typed");
-  if (typed && !reduceMotion) {
-    const words = JSON.parse(typed.dataset.words);
-    let w = 0, i = words[0].length, deleting = true;
-    const tick = () => {
-      const word = words[w];
-      typed.textContent = word.slice(0, i);
-      let delay = deleting ? 55 : 95;
-      if (!deleting && i === word.length) { deleting = true; delay = 1600; }
-      else if (deleting && i === 0) { deleting = false; w = (w + 1) % words.length; delay = 300; }
-      else { i += deleting ? -1 : 1; }
-      setTimeout(tick, delay);
-    };
-    setTimeout(tick, 1800);
-  }
+});
 
-  /* ---------- YouTube: load the player only when clicked ---------- */
-  document.querySelectorAll(".video").forEach((box) => {
-    const id = box.dataset.video;
-    const title = box.dataset.title;
-    box.style.backgroundImage = `url(https://img.youtube.com/vi/${id}/hqdefault.jpg)`;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.setAttribute("aria-label", `Play video: ${title}`);
-    btn.innerHTML = '<span class="play"></span>';
-    btn.addEventListener("click", () => {
-      const frame = document.createElement("iframe");
-      frame.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
-      frame.title = title;
-      frame.allow = "autoplay; encrypted-media; picture-in-picture";
-      frame.allowFullscreen = true;
-      box.replaceChildren(frame);
+
+// 4. 3D MOUSE REACTOR CONTROL
+
+const reactor = $("#reactor");
+const reactorCore = $(".reactor");
+
+if (reactor && reactorCore) {
+
+    reactor.addEventListener("mousemove", (event) => {
+
+        if (window.innerWidth < 760) return;
+
+        const rect = reactor.getBoundingClientRect();
+
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+
+        const rotateY = (x - 0.5) * 35;
+        const rotateX = (0.5 - y) * 35;
+
+        reactorCore.style.transform =
+            `rotateX(${16 + rotateX}deg) rotateY(${-15 + rotateY}deg)`;
+
     });
-    box.appendChild(btn);
-  });
 
-  /* ---------- Hide images that are missing ---------- */
-  document.querySelectorAll(".shot, .avatar img").forEach((img) => {
-    const hide = () => { img.style.display = "none"; };
-    img.addEventListener("error", hide);
-    if (img.complete && img.naturalWidth === 0) hide();
-  });
+    reactor.addEventListener("mouseleave", () => {
 
-  /* ---------- Copy email ---------- */
-  const status = document.getElementById("copy-status");
-  document.querySelectorAll(".copy").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(btn.dataset.copy);
-        btn.textContent = "Copied";
-        btn.classList.add("done");
-        status.textContent = "Email address copied";
-      } catch (e) {
-        status.textContent = "Copy failed. Select the email address and copy it manually.";
-      }
-      setTimeout(() => { btn.textContent = "Copy email"; btn.classList.remove("done"); }, 2000);
+        reactorCore.style.transform =
+            "rotateX(16deg) rotateY(-15deg)";
+
     });
-  });
 
-  /* ---------- Back to top + footer year ---------- */
-  const toTop = document.querySelector(".to-top");
-  window.addEventListener("scroll", () => { toTop.hidden = window.scrollY < 600; }, { passive: true });
-  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
-  document.getElementById("year").textContent = new Date().getFullYear();
-})();
+}
+
+
+// 5. 3D PROJECT CARD TILT
+
+const cards = $$(".tilt-card");
+
+cards.forEach(card => {
+
+    card.addEventListener("mousemove", event => {
+
+        if (window.innerWidth < 760) return;
+
+        const rect = card.getBoundingClientRect();
+
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+
+        const rotateX = (centerY - y) / 18;
+        const rotateY = (x - centerX) / 18;
+
+        card.style.transform =
+            `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
+
+    });
+
+    card.addEventListener("mouseleave", () => {
+
+        card.style.transform =
+            "perspective(1000px) rotateX(0) rotateY(0)";
+
+    });
+
+});
+
+
+// 6. PARTICLE BACKGROUND
+
+const canvas = $("#particles");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+
+function resizeCanvas() {
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const count = Math.min(
+        65,
+        Math.floor(window.innerWidth / 18)
+    );
+
+    particles = Array.from({ length: count }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        size: Math.random() * 2 + 0.5,
+        speed: Math.random() * 0.45 + 0.15,
+        alpha: Math.random() * 0.65 + 0.2
+    }));
+
+}
+
+function animateParticles() {
+
+    ctx.clearRect(
+        0,
+        0,
+        window.innerWidth,
+        window.innerHeight
+    );
+
+    particles.forEach(particle => {
+
+        particle.y -= particle.speed;
+
+        if (particle.y < -5) {
+            particle.y = window.innerHeight + 5;
+            particle.x = Math.random() * window.innerWidth;
+        }
+
+        ctx.beginPath();
+
+        ctx.arc(
+            particle.x,
+            particle.y,
+            particle.size,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle =
+            `rgba(255, 174, 50, ${particle.alpha})`;
+
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = "#ff9b24";
+
+        ctx.fill();
+
+    });
+
+    ctx.shadowBlur = 0;
+
+    requestAnimationFrame(animateParticles);
+
+}
+
+resizeCanvas();
+animateParticles();
+
+window.addEventListener("resize", resizeCanvas);
+
+
+// 7. SCROLL REVEAL
+
+const revealItems = $$(
+    ".section-heading, .about-visual, .about-info, .project-card, .skill-card, .interest-item, .contact-panel"
+);
+
+const revealObserver = new IntersectionObserver(entries => {
+
+    entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+
+            entry.target.classList.add("revealed");
+
+            revealObserver.unobserve(entry.target);
+
+        }
+
+    });
+
+}, {
+    threshold: 0.12
+});
+
+revealItems.forEach(element => {
+
+    element.style.opacity = "0";
+
+    element.style.transform = "translateY(30px)";
+
+    element.style.transition =
+        "opacity 0.7s ease, transform 0.7s ease";
+
+    revealObserver.observe(element);
+
+});
+
+const revealStyle = document.createElement("style");
+
+revealStyle.textContent = `
+    .revealed {
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+    }
+`;
+
+document.head.appendChild(revealStyle);
+
+
+// 8. ACTIVE NAVIGATION
+
+const sectionObserver = new IntersectionObserver(entries => {
+
+    entries.forEach(entry => {
+
+        if (!entry.isIntersecting) return;
+
+        $$(".navbar nav a").forEach(link => {
+
+            link.classList.toggle(
+                "active",
+                link.getAttribute("href") ===
+                "#" + entry.target.id
+            );
+
+        });
+
+    });
+
+}, {
+    threshold: 0.35
+});
+
+$$("main section[id]").forEach(section => {
+    sectionObserver.observe(section);
+});
+
+
+// 9. LIGHT / DARK THEME
+
+const themeButton = $("#theme-toggle");
+const root = document.documentElement;
+
+themeButton.addEventListener("click", () => {
+
+    const isLight =
+        root.getAttribute("data-theme") === "light";
+
+    root.setAttribute(
+        "data-theme",
+        isLight ? "dark" : "light"
+    );
+
+    themeButton.textContent = isLight ? "◐" : "☀";
+
+});
+
+
+// 10. COPY EMAIL
+
+$$(".copy-btn").forEach(button => {
+
+    button.addEventListener("click", async () => {
+
+        const email = button.dataset.copy;
+
+        try {
+
+            await navigator.clipboard.writeText(email);
+
+            button.textContent = "COPIED ✓";
+
+            setTimeout(() => {
+                button.textContent = "COPY";
+            }, 2000);
+
+        } catch (error) {
+
+            button.textContent = "COPY FAILED";
+
+        }
+
+    });
+
+});
+
+
+// 11. BACK TO TOP
+
+const backTop = $("#back-top");
+
+window.addEventListener("scroll", () => {
+
+    backTop.classList.toggle(
+        "visible",
+        window.scrollY > 450
+    );
+
+});
+
+backTop.addEventListener("click", () => {
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+});
+
+
+// 12. DYNAMIC YEAR
+
+$("#year").textContent = new Date().getFullYear();
+
+
+// 13. SYSTEM STATUS
+
+window.addEventListener("load", () => {
+
+    console.log("%c ALL SYSTEMS READY ",
+        "background:#37ff99;color:#000;font-weight:bold");
+
+    console.log("ARC REACTOR: ONLINE");
+    console.log("HOLOGRAPHIC UI: ACTIVE");
+    console.log("PARTICLE ENGINE: ACTIVE");
+    console.log("ENGINEER: RK");
+
+});
